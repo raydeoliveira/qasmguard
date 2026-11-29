@@ -26,11 +26,17 @@ Subcommands (`8`):
 - `ftqc` (`q_ftqc_estimate`) — Metered (`$0.02`): Willow/Qualtran (`Lambda=2.14`, `1.1 us`), `optimistic-superconducting`, `trapped-ion`, and `neutral-atom` surface-code distance, `15-to-1-distillation` / `cultivation` factory sizing, runtime, and Pareto trade-off sweep.
 - `serve-mcp` — Start local Streamable HTTP `402` MCP server (`--host`, `--port 0..65535`) or newline-delimited stdio JSON-RPC 2.0 MCP server (`--stdio`, billing bypassed locally).
 
+Reference fixtures (`fixtures/`, source checkout):
+- `fixtures/bell_qasm2.qasm` — 2-qubit OpenQASM 2.0 Bell state (`node src/adapters/cli.ts simulate --qasm-file fixtures/bell_qasm2.qasm --shots 1024 --seed 42 --observables ZZ,XX --json` or `route --qasm-file fixtures/bell_qasm2.qasm --preset willow-105 --json`).
+- `fixtures/h2_sto3g_pauli.json` — 5-term H2 STO-3G Pauli Hamiltonian (`node src/adapters/cli.ts pauli-group --input fixtures/h2_sto3g_pauli.json --json` -> `groupCount: 2`, `compressionRatio: 2.5`).
+- `fixtures/ftqc_willow_100q.json` — 100-logical-qubit Willow `15-to-1-distillation` FTQC input (`node src/adapters/cli.ts ftqc --input fixtures/ftqc_willow_100q.json --json` -> `codeDistance: 53`, `totalPhysicalQubits: 104466710`, `factoryCount: 595`, `estimatedRuntimeSeconds: 0.58883`).
+
 ## Streamable HTTP MCP (`2025-03-26`)
 
 - **Hosted endpoint**: `https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp`
-- **Glama Connector**: `https://glama.ai/mcp/connectors/io.github.raydeoliveira/qasmguard`
-- **Polar Checkout**: `https://buy.polar.sh/qasmguard`
+- **Official MCP Registry**: `https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fqasmguard/versions/latest`
+- **Glama Connector (pending)**: `https://glama.ai/mcp/connectors/io.github.raydeoliveira/qasmguard`
+- **Polar Checkout (pending provisioning)**: `https://buy.polar.sh/qasmguard`
 - `GET`/`HEAD /health` — Service status, version, protocol version, tool count (`7`).
 - `GET`/`HEAD /llms.txt` — Plain-text agent quickstart with free/metered tools, `claude mcp add`, and payment headers.
 - `GET`/`HEAD /.well-known/mcp/server-card.json` (and `GET`/`HEAD /`) — Tool catalog, `pricing`, `quickStart`, auth methods, and `polarCheckoutUrl`.

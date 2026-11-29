@@ -21,12 +21,30 @@ Under `result.structuredContent`, `q_simulate` returns `backend: "statevector"`,
 Send the 5-term 2-qubit H2 STO-3G Hamiltonian (`IZ`, `ZI`, `ZZ`, `XX`, `YY`) to `q_pauli_group` with General Commuting (`gc`) grouping:
 
 ```bash
-curl -sS https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp \
+curl -fsS --max-time 15 https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"q_pauli_group","arguments":{"terms":[{"pauli":"IZ","coeff":0.39793742484318045},{"pauli":"ZI","coeff":-0.39793742484318045},{"pauli":"ZZ","coeff":-0.01128010425623538},{"pauli":"XX","coeff":0.09046559989211578},{"pauli":"YY","coeff":0.09046559989211578}],"strategy":"gc","totalShots":1000}}}'
 ```
 
 `IZ`, `ZI`, `ZZ` commute qubitwise and `XX`, `YY` commute together, reducing 5 separate measurement circuits to 2 commuting groups with Neyman variance-optimal shot allocation.
+
+### What a two-cent FTQC estimate returns
+
+For a `100`-logical-qubit circuit with `1,000,000` T-gates (`tDepth: 10000`, `measurementCount: 100`) targeting `1%` total algorithm failure (`targetTotalError: 0.01`) on `willow-superconducting` (`Lambda = 2.14`, `p = 0.0014`, `15-to-1-distillation`), `q_ftqc_estimate` (`fixtures/ftqc_willow_100q.json`) computes:
+
+| Calculated result | Value |
+|---|---:|
+| Surface-code distance (`codeDistance`) | `53` |
+| Total physical qubits (`totalPhysicalQubits`) | `104,466,710` |
+| Magic-state factories (`factoryCount`) | `595` |
+| Estimated runtime (`estimatedRuntimeSeconds`) | `0.58883 s` |
+| Achieved total error (`achievedTotalError`) | `0.002920` |
+
+To reproduce the calculation locally via CLI (`qasmguard ftqc --input fixtures/ftqc_willow_100q.json --json`) or via metered MCP `q_ftqc_estimate` (`$0.02`/call via x402 or Polar key once provisioned), pass these exact JSON arguments:
+
+```json
+{"logicalQubits":100,"tCount":1000000,"tDepth":10000,"measurementCount":100,"hardwareProfile":"willow-superconducting","factoryType":"15-to-1-distillation"}
+```
 
 ## What It Does / What It Does Not Do
 
@@ -51,12 +69,18 @@ curl -sS https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp \
 
 Use the hosted endpoint with `curl` or any MCP client. The public GitHub repository contains documentation, skill metadata, and packaging manifests. The local CLI and tests require a source checkout.
 
-The source checkout requires Node.js `>= 22.18.0` for native TypeScript type stripping (`0` runtime and `0` dev npm dependencies):
+The source checkout requires Node.js `>= 22.18.0` for native TypeScript type stripping (`0` runtime and `0` dev npm dependencies, `361,765` bytes / `353.3 KiB` source across `42` TypeScript files and `7,692` lines in `src/`, `432 KB` `src/` on disk, `1,080 KB` project total via `du -sk`):
 
 ```bash
 node --test tests/*.test.ts
 node --test e2e/*.test.ts
 ```
+
+Measured runs on `node v25.9.0` (macOS):
+- Unit & integration (`node --test tests/*.test.ts`): `160` tests across `45` suites in `23` test files (`160` pass, `0` fail, `0` skipped).
+- End-to-end (`node --test e2e/*.test.ts`): `141` tests across `17` test files (`141` pass, `0` fail, `0` skipped).
+- Total: `301` tests (`301` pass, `0` fail).
+- Representative CLI latency (median of `5` runs after `1` warm-up on `node v25.9.0`): `166.3 ms` (`simulate --qasm-file fixtures/bell_qasm2.qasm --shots 1024 --seed 42 --observables ZZ,XX --json`, range `156.6–168.0 ms`), `162.9 ms` (`ftqc --input fixtures/ftqc_willow_100q.json --json`, range `153.7–164.3 ms`).
 
 Install the agent skill reference from GitHub:
 
@@ -82,11 +106,11 @@ For clients using `mcpServers` JSON:
 }
 ```
 
-Hosted & container endpoints:
-- **Hosted Cloudflare Worker**: `https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp` (`/health`, `/llms.txt`, `/.well-known/mcp/server-card.json`)
-- **Glama Connector**: `https://glama.ai/mcp/connectors/io.github.raydeoliveira/qasmguard`
-- **Polar License Checkout**: `https://buy.polar.sh/qasmguard`
-- **Apify Actor / Standby**: `FROM node:22-alpine` (`0` `npm install`, non-root `USER node`, port `4321`)
+Hosted & discovery status:
+- **Live Cloudflare Worker**: `https://qasmguard-mcp.raymond-deoliveira.workers.dev` (MCP endpoint `POST /mcp`, health `GET`/`HEAD /health`, agent summary `GET`/`HEAD /llms.txt`, discovery card `GET`/`HEAD /.well-known/mcp/server-card.json`; free tools work live today, and metered tools fail closed with HTTP `402`).
+- **Live Official MCP Registry**: [io.github.raydeoliveira/qasmguard (v0.1.0)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fqasmguard/versions/latest).
+- **Pending dashboard provisioning**: Apify Store Actor (`https://apify.com/raydeoliveira/qasmguard-mcp`), Glama Connector (`https://glama.ai/mcp/connectors/io.github.raydeoliveira/qasmguard`), Polar Pro checkout (`https://buy.polar.sh/qasmguard`), and x402 payout address (`X402_PAY_TO_ADDRESS`, so live `402` challenges currently emit `accepts: []` until dashboard secrets are provisioned).
+- **Apify Actor / Standby container**: `FROM node:22-alpine` (`0` `npm install`, non-root `USER node`, port `4321`).
 
 To uninstall locally, remove the directory (`rm -rf qasmguard`).
 
@@ -94,12 +118,21 @@ To uninstall locally, remove the directory (`rm -rf qasmguard`).
 
 ### 1. Local CLI (source checkout)
 
-Inspect capabilities and run Bell-state simulation with `--json` output:
+Inspect capabilities and run Bell-state simulation or reference fixtures under `fixtures/` with `--json` output:
 
 ```bash
 node src/adapters/cli.ts --describe --json
 printf '%s\n' '{"qasm":"OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];\nmeasure q -> c;\n","shots":1024,"seed":42,"observables":["ZZ","XX"]}' | node src/adapters/cli.ts simulate --json --input -
+node src/adapters/cli.ts simulate --qasm-file fixtures/bell_qasm2.qasm --shots 1024 --seed 42 --observables ZZ,XX --json
+node src/adapters/cli.ts route --qasm-file fixtures/bell_qasm2.qasm --preset willow-105 --json
+node src/adapters/cli.ts pauli-group --input fixtures/h2_sto3g_pauli.json --json
+node src/adapters/cli.ts ftqc --input fixtures/ftqc_willow_100q.json --json
 ```
+
+Reference fixtures included in `fixtures/`:
+- `fixtures/bell_qasm2.qasm` — 2-qubit OpenQASM 2.0 Bell state (`h q[0]; cx q[0],q[1]; measure q -> c;`).
+- `fixtures/h2_sto3g_pauli.json` — 5-term H2 STO-3G Pauli Hamiltonian (`strategy: "gc"`, `totalShots: 1000`, reduces 5 terms to 2 commuting groups).
+- `fixtures/ftqc_willow_100q.json` — 100-logical-qubit, `1,000,000`-T-gate Willow (`15-to-1-distillation`) FTQC benchmark (`codeDistance: 53`, `totalPhysicalQubits: 104466710`, `factoryCount: 595`, `estimatedRuntimeSeconds: 0.58883`).
 
 ### 2. HTTP `402` & stdio MCP Server
 
