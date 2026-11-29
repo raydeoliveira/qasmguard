@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.raydeoliveira/qasmguard",
+  "title": "Qasmguard for OpenQASM lint, simulation, routing & FTQC",
+  "description": "Free OpenQASM lint, profile, sim & Pauli grouping. Metered equiv, routing & FTQC.",
+  "version": "0.1.0",
+  "websiteUrl": "https://www.raymonddeoliveira.com/software#qasmguard-example",
+  "repository": {
+    "url": "https://github.com/raydeoliveira/qasmguard",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp",
+      "headers": [
+        {
+          "name": "X-Polar-License-Key",
+          "description": "Optional Polar license key for circuit equivalence, SWAP routing, and FTQC estimation.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer API key or Payment receipt header for per-call metered tool access.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "PAYMENT-SIGNATURE",
+          "description": "Optional x402 v2 Base64 payment payload header for per-call USDC settlement.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
