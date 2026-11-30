@@ -34,9 +34,11 @@ Reference fixtures (`fixtures/`, source checkout):
 ## Streamable HTTP MCP (`2025-03-26`)
 
 - **Hosted endpoint**: `https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp`
+- **Live Browser Demo**: `https://www.raymonddeoliveira.com/software#qasmguard-example`
+- **Apify Store & Example**: `https://apify.com/raydeoliveira/qasmguard-mcp` · `https://apify.com/raydeoliveira/qasmguard-mcp/examples/bell-circuit-lint`
 - **Official MCP Registry**: `https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fqasmguard/versions/latest`
-- **Glama Connector (pending)**: `https://glama.ai/mcp/connectors/io.github.raydeoliveira/qasmguard`
-- **Polar Checkout (pending provisioning)**: `https://buy.polar.sh/qasmguard`
+- **Glama Server & Connector**: `https://glama.ai/mcp/servers/raydeoliveira/qasmguard` · `https://glama.ai/mcp/connectors/io.github.raydeoliveira/qasmguard`
+- **Polar Pro Checkout (`$29` one-time)**: `https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj`
 - `GET`/`HEAD /health` — Service status, version, protocol version, tool count (`7`).
 - `GET`/`HEAD /llms.txt` — Plain-text agent quickstart with free/metered tools, `claude mcp add`, and payment headers.
 - `GET`/`HEAD /.well-known/mcp/server-card.json` (and `GET`/`HEAD /`) — Tool catalog, `pricing`, `quickStart`, auth methods, and `polarCheckoutUrl`.
