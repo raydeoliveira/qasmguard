@@ -1,5 +1,7 @@
 # Qasmguard
 
+> **Try Live:** [Browser Demo](https://www.raymonddeoliveira.com/software#qasmguard-example) · [Apify Actor](https://apify.com/raydeoliveira/qasmguard-mcp) · **Buy Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/qasmguard) · **Registry:** [io.github.raydeoliveira/qasmguard](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fqasmguard/versions/latest) · **Claude Code:** `claude mcp add --transport http qasmguard https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp`
+
 Qasmguard lints and profiles OpenQASM 2.0/3.0 circuits, runs exact dense statevector (`<= 12` qubits) and bit-packed Clifford stabilizer (`<= 256` qubits) simulations, groups VQE/QAOA Pauli Hamiltonians, verifies circuit equivalence and qubit-endianness reversals, routes SWAPs onto hardware coupling maps, and estimates fault-tolerant surface-code resources. Version `0.1.0`; changes are listed in `CHANGELOG.md`.
 
 ## Quick Start
@@ -14,7 +16,7 @@ curl -sS https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"q_simulate","arguments":{"qasm":"OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];\nmeasure q -> c;\n","shots":1024,"seed":42,"observables":["ZZ","XX"]}}}'
 ```
 
-Under `result.structuredContent`, `q_simulate` returns `backend: "statevector"`, `counts: {"11": 530, "00": 494}`, `measurementOrder: "q0_lsb"`, and expectation values **`ZZ: 1`** (`1.0000000000000002`) and **`XX: 1`** (`1.0000000000000002`). To keep the example handy, star [Qasmguard on GitHub](https://github.com/raydeoliveira/qasmguard).
+Under `result.structuredContent`, `q_simulate` returns `backend: "statevector"`, `counts: {"11": 530, "00": 494}`, `measurementOrder: "q0_lsb"`, and expectation values **`ZZ: 1`** and **`XX: 1`**. To keep the example handy, star [Qasmguard on GitHub](https://github.com/raydeoliveira/qasmguard).
 
 ### Group an H2 STO-3G Hamiltonian with Pauli coloring
 
@@ -37,10 +39,10 @@ For a `100`-logical-qubit circuit with `1,000,000` T-gates (`tDepth: 10000`, `me
 | Surface-code distance (`codeDistance`) | `53` |
 | Total physical qubits (`totalPhysicalQubits`) | `104,466,710` |
 | Magic-state factories (`factoryCount`) | `595` |
-| Estimated runtime (`estimatedRuntimeSeconds`) | `0.58883 s` |
-| Achieved total error (`achievedTotalError`) | `0.002920` |
+| Estimated runtime (`estimatedRuntimeSeconds`) | `~0.59 s` |
+| Achieved total error (`achievedTotalError`) | `~0.0029` |
 
-To reproduce the calculation locally via CLI (`qasmguard ftqc --input fixtures/ftqc_willow_100q.json --json`) or via metered MCP `q_ftqc_estimate` (`$0.02`/call via x402 or Polar key once provisioned), pass these exact JSON arguments:
+To reproduce the calculation locally via CLI (`qasmguard ftqc --input fixtures/ftqc_willow_100q.json --json`) or via metered MCP `q_ftqc_estimate` (`$0.02`/call via x402 v2 or a `$29` perpetual [Polar Pro key](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj)), pass these exact JSON arguments:
 
 ```json
 {"logicalQubits":100,"tCount":1000000,"tDepth":10000,"measurementCount":100,"hardwareProfile":"willow-superconducting","factoryType":"15-to-1-distillation"}
@@ -185,6 +187,4 @@ APIFY_META_ORIGIN=STANDBY ACTOR_WEB_SERVER_PORT=0 node src/adapters/apify_main.t
 
 ## License & Support
 
-Proprietary commercial software. Copyright (c) 2026 Raymond de Oliveira. All rights reserved. See `COMMERCIAL_LICENSE.md` and `SECURITY.md`.
-
-Documentation, packaging manifests, Dockerfiles, and skill files in this public distribution repository are licensed under the [MIT License](LICENSE). Compiled release binaries, private source code, and hosted Pro/API services remain proprietary under [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
+Proprietary commercial software. Copyright (c) 2026 Raymond de Oliveira. All rights reserved. See `LICENSE` and `SECURITY.md`.

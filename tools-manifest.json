@@ -13,7 +13,7 @@
   "tools": [
     {
       "name": "q_lint_qasm",
-      "description": "Free tier: OpenQASM 2.0/3.0 lexer, AST parser, and 15 static preflight checks (bounds, arity, q0_lsb endianness). Example: {\"qasm\":\"OPENQASM 2.0;\\nqreg q[2];\\nh q[0];\\ncx q[0],q[1];\\n\"}.",
+      "description": "Free tier: OpenQASM 2.0/3.0 lexer, AST parser, and 15 static preflight checks (bounds, arity, q0_lsb endianness). Next: simulate via q_simulate or verify compiles via metered q_equivalence_check. Example: {\"qasm\":\"OPENQASM 2.0;\\nqreg q[2];\\nh q[0];\\ncx q[0],q[1];\\n\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -30,7 +30,12 @@
             "type": "boolean",
             "description": "When true, warnings mark valid=false (default false)."
           }
-        }
+        },
+        "examples": [
+          {
+            "qasm": "OPENQASM 2.0;\nqreg q[2];\nh q[0];\ncx q[0],q[1];"
+          }
+        ]
       },
       "annotations": {
         "title": "OpenQASM Preflight Linter",
@@ -42,7 +47,7 @@
     },
     {
       "name": "q_profile_circuit",
-      "description": "Free tier: Circuit DAG depth, gate histogram, Clifford+T counts, and NISQ survival fidelity for willow-105, sycamore-54, ibm-heron-133, or ionq-forte.",
+      "description": "Free tier: Circuit DAG depth, gate histogram, Clifford+T counts, and NISQ survival fidelity for willow-105, sycamore-54, ibm-heron-133, or ionq-forte. Next: route onto hardware via metered q_transpile_route or size FTQC resources via q_ftqc_estimate. Example: {\"qasm\":\"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[2];\\nh q[0];\\ncx q[0],q[1];\",\"hardwarePreset\":\"willow-105\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -65,7 +70,13 @@
             ],
             "description": "Target QPU noise and capacity preset (default willow-105)."
           }
-        }
+        },
+        "examples": [
+          {
+            "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\nh q[0];\ncx q[0],q[1];",
+            "hardwarePreset": "willow-105"
+          }
+        ]
       },
       "annotations": {
         "title": "Quantum Circuit Profiler",
@@ -77,7 +88,7 @@
     },
     {
       "name": "q_simulate",
-      "description": "Free tier: Exact dense statevector (<=12Q) and bit-packed Clifford stabilizer (<=256Q) simulator with seeded shots and q0_lsb Pauli expectations.",
+      "description": "Free tier: Exact dense statevector (<=12Q) and bit-packed Clifford stabilizer (<=256Q) simulator with seeded shots and q0_lsb Pauli expectations. Next: verify pre/post-opt equivalence with metered q_equivalence_check. Example: {\"qasm\":\"OPENQASM 2.0;\\nqreg q[2];\\nh q[0];\\ncx q[0],q[1];\",\"shots\":100,\"seed\":42}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -118,7 +129,14 @@
             },
             "description": "Up to 64 Pauli observable strings over {I,X,Y,Z} in q0_lsb order."
           }
-        }
+        },
+        "examples": [
+          {
+            "qasm": "OPENQASM 2.0;\nqreg q[2];\nh q[0];\ncx q[0],q[1];",
+            "shots": 100,
+            "seed": 42
+          }
+        ]
       },
       "annotations": {
         "title": "Quantum Circuit Simulator",
@@ -130,7 +148,7 @@
     },
     {
       "name": "q_pauli_group",
-      "description": "Free tier: Symplectic Pauli Hamiltonian grouping (QWC and General Commuting) with Neyman variance-optimal shot allocation.",
+      "description": "Free tier: Symplectic Pauli Hamiltonian grouping (QWC and General Commuting) with Neyman variance-optimal shot allocation. Use uppercase {I,X,Y,Z} strings of equal length. Example: {\"terms\":[{\"pauli\":\"ZZ\",\"coeff\":0.5},{\"pauli\":\"XI\",\"coeff\":-0.3}],\"strategy\":\"qwc\",\"totalShots\":1000}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -154,7 +172,7 @@
                 "pauli": {
                   "type": "string",
                   "minLength": 1,
-                  "description": "Pauli string over I, X, Y, Z."
+                  "description": "Uppercase Pauli string over I, X, Y, Z."
                 },
                 "coeff": {
                   "type": "number",
@@ -177,7 +195,23 @@
             "maximum": 10000000,
             "description": "Neyman shot budget (default 10000)."
           }
-        }
+        },
+        "examples": [
+          {
+            "terms": [
+              {
+                "pauli": "ZZ",
+                "coeff": 0.5
+              },
+              {
+                "pauli": "XI",
+                "coeff": -0.3
+              }
+            ],
+            "strategy": "qwc",
+            "totalShots": 1000
+          }
+        ]
       },
       "annotations": {
         "title": "Pauli Hamiltonian Grouper",
@@ -189,7 +223,7 @@
     },
     {
       "name": "q_equivalence_check",
-      "description": "Metered ($0.005): Exact unitary (<=6Q), multi-probe statevector (<=12Q), and Clifford Heisenberg (<=256Q) circuit equivalence checker with global-phase and endianness-reversal diagnostics.",
+      "description": "Metered ($0.005): Exact unitary (<=6Q), multi-probe statevector (<=12Q), and Clifford Heisenberg (<=256Q) circuit equivalence checker with global-phase and endianness-reversal diagnostics. Example: {\"qasmA\":\"OPENQASM 2.0;\\nqreg q[1];\\nh q[0];\\nz q[0];\\nh q[0];\",\"qasmB\":\"OPENQASM 2.0;\\nqreg q[1];\\nx q[0];\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -222,7 +256,13 @@
             "type": "boolean",
             "description": "Detect q[k]<->q[n-1-k] endianness reversal (default true)."
           }
-        }
+        },
+        "examples": [
+          {
+            "qasmA": "OPENQASM 2.0;\nqreg q[1];\nh q[0];\nz q[0];\nh q[0];",
+            "qasmB": "OPENQASM 2.0;\nqreg q[1];\nx q[0];"
+          }
+        ]
       },
       "annotations": {
         "title": "Circuit Equivalence Verifier",
@@ -234,7 +274,7 @@
     },
     {
       "name": "q_transpile_route",
-      "description": "Metered ($0.010): Deterministic bidirectional SABRE SWAP router onto willow-105, sycamore-54, ibm-heron-133, ionq-forte, line, ring, or customEdges.",
+      "description": "Metered ($0.010): Deterministic bidirectional SABRE SWAP router onto willow-105, sycamore-54, ibm-heron-133, ionq-forte, line, ring, or customEdges. Example: {\"qasm\":\"OPENQASM 2.0;\\nqreg q[3];\\ncx q[0],q[2];\",\"preset\":\"line\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -277,7 +317,13 @@
             "minimum": 1,
             "description": "Bidirectional SABRE pass count >= 1 (default 3)."
           }
-        }
+        },
+        "examples": [
+          {
+            "qasm": "OPENQASM 2.0;\nqreg q[3];\ncx q[0],q[2];",
+            "preset": "line"
+          }
+        ]
       },
       "annotations": {
         "title": "Hardware-Topology SWAP Router",
@@ -289,7 +335,7 @@
     },
     {
       "name": "q_ftqc_estimate",
-      "description": "Metered ($0.020): Qualtran/Willow-calibrated surface-code distance, distillation/cultivation factory sizing, runtime, and Pareto trade-off estimator.",
+      "description": "Metered ($0.020): Qualtran/Willow-calibrated surface-code distance, distillation/cultivation factory sizing, runtime, and Pareto trade-off estimator. Example: {\"logicalQubits\":20,\"tCount\":5000,\"tDepth\":400,\"hardwareProfile\":\"willow-superconducting\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -343,7 +389,15 @@
             ],
             "description": "Magic-state factory architecture (default 15-to-1-distillation)."
           }
-        }
+        },
+        "examples": [
+          {
+            "logicalQubits": 20,
+            "tCount": 5000,
+            "tDepth": 400,
+            "hardwareProfile": "willow-superconducting"
+          }
+        ]
       },
       "annotations": {
         "title": "FTQC Resource Estimator",
