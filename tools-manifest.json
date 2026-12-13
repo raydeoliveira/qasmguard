@@ -13,7 +13,7 @@
   "tools": [
     {
       "name": "q_lint_qasm",
-      "description": "Free tier: OpenQASM 2.0/3.0 lexer, AST parser, and 15 static preflight checks (bounds, arity, q0_lsb endianness). Next: simulate via q_simulate or verify compiles via metered q_equivalence_check. Example: {\"qasm\":\"OPENQASM 2.0;\\nqreg q[2];\\nh q[0];\\ncx q[0],q[1];\\n\"}.",
+      "description": "Free tier: OpenQASM 2.0/3.0 lexer, AST parser, and 15 static preflight checks returning valid, qubits, gateCount, summary, and findings (bounds, arity, q0_lsb endianness). Use instead of q_profile_circuit or q_simulate when checking syntax and static hazards first; next run q_simulate or metered q_equivalence_check ($0.005). Example: {\"qasm\":\"OPENQASM 2.0;\\nqreg q[2];\\nh q[0];\\ncx q[0],q[1];\\n\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -51,7 +51,7 @@
     },
     {
       "name": "q_profile_circuit",
-      "description": "Free tier: Circuit DAG depth, gate histogram, Clifford+T counts, and NISQ survival fidelity for willow-105, sycamore-54, ibm-heron-133, or ionq-forte. Next: route onto hardware via metered q_transpile_route or size FTQC resources via q_ftqc_estimate. Example: {\"qasm\":\"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[2];\\nh q[0];\\ncx q[0],q[1];\",\"hardwarePreset\":\"willow-105\"}.",
+      "description": "Free tier: Circuit DAG depth, gate histogram, Clifford+T counts, and NISQ survival fidelity for willow-105, sycamore-54, ibm-heron-133, or ionq-forte. Use instead of q_lint_qasm when estimating depth, T-count, or NISQ fidelity; next route onto hardware via metered q_transpile_route ($0.010) or size FTQC resources via q_ftqc_estimate ($0.020). Example: {\"qasm\":\"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[2];\\nh q[0];\\ncx q[0],q[1];\",\"hardwarePreset\":\"willow-105\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -96,7 +96,7 @@
     },
     {
       "name": "q_simulate",
-      "description": "Free tier: Exact dense statevector (<=12Q) and bit-packed Clifford stabilizer (<=256Q) simulator with seeded shots and q0_lsb Pauli expectations. Next: verify pre/post-opt equivalence with metered q_equivalence_check. Example: {\"qasm\":\"OPENQASM 2.0;\\nqreg q[2];\\nh q[0];\\ncx q[0],q[1];\",\"shots\":100,\"seed\":42}.",
+      "description": "Free tier: Exact dense statevector (<=12Q) and bit-packed Clifford stabilizer (<=256Q) simulator returning backend, counts, measurementOrder (q0_lsb), and Pauli expectations. Use instead of q_equivalence_check when sampling one circuit rather than comparing two circuits; next verify compiled circuits via metered q_equivalence_check ($0.005). Example: {\"qasm\":\"OPENQASM 2.0;\\nqreg q[2];\\nh q[0];\\ncx q[0],q[1];\",\"shots\":100,\"seed\":42}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -168,7 +168,7 @@
     },
     {
       "name": "q_pauli_group",
-      "description": "Free tier: Symplectic Pauli Hamiltonian grouping (QWC and General Commuting) with Neyman variance-optimal shot allocation. Use uppercase {I,X,Y,Z} strings of equal length. Example: {\"terms\":[{\"pauli\":\"ZZ\",\"coeff\":0.5},{\"pauli\":\"XI\",\"coeff\":-0.3}],\"strategy\":\"qwc\",\"totalShots\":1000}.",
+      "description": "Free tier: Symplectic Pauli Hamiltonian grouping (QWC and General Commuting) returning commuting groups, compressionRatio, and Neyman variance-optimal shot allocation. Use instead of q_simulate when partitioning VQE/QAOA measurement terms (uppercase {I,X,Y,Z} strings of equal length). Example: {\"terms\":[{\"pauli\":\"ZZ\",\"coeff\":0.5},{\"pauli\":\"XI\",\"coeff\":-0.3}],\"strategy\":\"qwc\",\"totalShots\":1000}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -263,7 +263,7 @@
     },
     {
       "name": "q_equivalence_check",
-      "description": "Metered ($0.005): Exact unitary (<=6Q), multi-probe statevector (<=12Q), and Clifford Heisenberg (<=256Q) circuit equivalence checker with global-phase and endianness-reversal diagnostics. Example: {\"qasmA\":\"OPENQASM 2.0;\\nqreg q[1];\\nh q[0];\\nz q[0];\\nh q[0];\",\"qasmB\":\"OPENQASM 2.0;\\nqreg q[1];\\nx q[0];\"}.",
+      "description": "Metered ($0.005): Exact unitary (<=6Q), multi-probe statevector (<=12Q), and Clifford Heisenberg (<=256Q) circuit equivalence checker returning equivalent boolean, globalPhase, and endianness_reversed diagnostics. Use instead of q_simulate when verifying compiled/transpiled qasmB matches reference qasmA (e.g. after q_transpile_route). Example: {\"qasmA\":\"OPENQASM 2.0;\\nqreg q[1];\\nh q[0];\\nz q[0];\\nh q[0];\",\"qasmB\":\"OPENQASM 2.0;\\nqreg q[1];\\nx q[0];\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -297,7 +297,7 @@
             "type": "number",
             "exclusiveMinimum": 0,
             "exclusiveMaximum": 1,
-            "default": 1e-9,
+            "default": 1e-09,
             "description": "Amplitude error tolerance in (0, 1) (default 1e-9)."
           },
           "checkEndianness": {
@@ -323,7 +323,7 @@
     },
     {
       "name": "q_transpile_route",
-      "description": "Metered ($0.010): Deterministic bidirectional SABRE SWAP router onto willow-105, sycamore-54, ibm-heron-133, ionq-forte, line, ring, or customEdges. Example: {\"qasm\":\"OPENQASM 2.0;\\nqreg q[3];\\ncx q[0],q[2];\",\"preset\":\"line\"}.",
+      "description": "Metered ($0.010): Deterministic bidirectional SABRE SWAP router returning routedQasm, insertedSwaps, routedDepth, and logicalToPhysical mapping onto willow-105, sycamore-54, ibm-heron-133, ionq-forte, line, ring, or customEdges. Use after q_profile_circuit when mapping gates to physical qubit edges; next verify routedQasm via q_equivalence_check ($0.005). Example: {\"qasm\":\"OPENQASM 2.0;\\nqreg q[3];\\ncx q[0],q[2];\",\"preset\":\"line\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -389,7 +389,7 @@
     },
     {
       "name": "q_ftqc_estimate",
-      "description": "Metered ($0.020): Qualtran/Willow-calibrated surface-code distance, distillation/cultivation factory sizing, runtime, and Pareto trade-off estimator. Example: {\"logicalQubits\":20,\"tCount\":5000,\"tDepth\":400,\"hardwareProfile\":\"willow-superconducting\"}.",
+      "description": "Metered ($0.020): Qualtran/Willow-calibrated surface-code resource estimator returning codeDistance, totalPhysicalQubits, factoryCount, estimatedRuntimeSeconds, achievedTotalError, and paretoPoints. Use instead of q_profile_circuit when sizing fault-tolerant magic-state distillation/cultivation rather than NISQ execution. Example: {\"logicalQubits\":20,\"tCount\":5000,\"tDepth\":400,\"hardwareProfile\":\"willow-superconducting\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
