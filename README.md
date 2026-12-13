@@ -1,6 +1,8 @@
 # Qasmguard
 
-> **Try Live:** [Browser Demo](https://www.raymonddeoliveira.com/software#qasmguard-example) · [Apify Actor](https://apify.com/raydeoliveira/qasmguard-mcp) · **Buy Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/qasmguard) · **Registry:** [io.github.raydeoliveira/qasmguard](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fqasmguard/versions/latest) · **Claude Code:** `claude mcp add --transport http qasmguard https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp`
+[![raydeoliveira/qasmguard MCP server](https://glama.ai/mcp/servers/raydeoliveira/qasmguard/badges/score.svg)](https://glama.ai/mcp/servers/raydeoliveira/qasmguard)
+
+> **Try Live:** [Browser Demo](https://www.raymonddeoliveira.com/software#qasmguard-example) · [Apify Actor](https://apify.com/raydeoliveira/qasmguard-mcp) · **Buy Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/qasmguard) · **Registry:** [io.github.raydeoliveira/qasmguard](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fqasmguard/versions/latest) · **Claude Code:** `claude mcp add --transport http qasmguard https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp` · **Skill:** `npx skills add raydeoliveira/qasmguard`
 
 Qasmguard lints and profiles OpenQASM 2.0/3.0 circuits, runs exact dense statevector (`<= 12` qubits) and bit-packed Clifford stabilizer (`<= 256` qubits) simulations, groups VQE/QAOA Pauli Hamiltonians, verifies circuit equivalence and qubit-endianness reversals, routes SWAPs onto hardware coupling maps, and estimates fault-tolerant surface-code resources. Version `0.1.0`; changes are listed in `CHANGELOG.md`.
 
