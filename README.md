@@ -1,24 +1,26 @@
 # Qasmguard
 
+Qasmguard checks OpenQASM 2.0 and 3.0 circuits, simulates up to 12 qubits with a statevector or 256 with Clifford gates, and reports measurement counts and Pauli expectations.
+
 [![raydeoliveira/qasmguard MCP server](https://glama.ai/mcp/servers/raydeoliveira/qasmguard/badges/score.svg)](https://glama.ai/mcp/servers/raydeoliveira/qasmguard)
-
-> **Try Live:** [Browser Demo](https://www.raymonddeoliveira.com/software#qasmguard-example) · [Apify Actor](https://apify.com/raydeoliveira/qasmguard-mcp) · **Buy Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/qasmguard) · **Registry:** [io.github.raydeoliveira/qasmguard](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fqasmguard/versions/latest) · **Claude Code:** `claude mcp add --transport http qasmguard https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp` · **Skill:** `npx skills add raydeoliveira/qasmguard`
-
-Qasmguard lints and profiles OpenQASM 2.0/3.0 circuits, runs exact dense statevector (`<= 12` qubits) and bit-packed Clifford stabilizer (`<= 256` qubits) simulations, groups VQE/QAOA Pauli Hamiltonians, verifies circuit equivalence and qubit-endianness reversals, routes SWAPs onto hardware coupling maps, and estimates fault-tolerant surface-code resources. Version `0.1.0`; changes are listed in `CHANGELOG.md`.
 
 ## Quick Start
 
-[Try Qasmguard on Apify](https://apify.com/raydeoliveira/qasmguard-mcp). Run the prefilled 2-qubit OpenQASM 2.0 Bell circuit lint sample, then open the default dataset. The single row reports `data.valid` as **`true`**, `data.qubits` as **`2`**, `data.gateCount` as **`2`**, and `data.summary.errors` as **`0`**. This example uses zero paid Actor events.
+Open the [Bell circuit example](https://www.raymonddeoliveira.com/software#qasmguard-example), expand **Connect MCP, run sample, or view specs**, then select **Run circuit**. With seed `42`, the 1,024 shots split between `11` (530) and `00` (494).
 
-Simulate a 2-qubit Bell circuit and evaluate `ZZ` and `XX` Pauli expectations (`seed: 42`, `shots: 1024`). This free hosted call needs only curl.
+To run the same circuit with curl, send this free request. It also asks for the `ZZ` and `XX` Pauli expectations.
 
 ```bash
-curl -sS https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp \
+curl -q -fsS --max-time 15 https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"q_simulate","arguments":{"qasm":"OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];\nmeasure q -> c;\n","shots":1024,"seed":42,"observables":["ZZ","XX"]}}}'
 ```
 
-Under `result.structuredContent`, `q_simulate` returns `backend: "statevector"`, `counts: {"11": 530, "00": 494}`, `measurementOrder: "q0_lsb"`, and expectation values **`ZZ: 1`** and **`XX: 1`**. To keep the example handy, star [Qasmguard on GitHub](https://github.com/raydeoliveira/qasmguard).
+In `result.structuredContent`, look for `counts: {"11":530,"00":494}` and `measurementOrder: "q0_lsb"`. The `ZZ` and `XX` expectations both round to `1`.
+
+Simulating the Bell circuit is free. To compare two circuits up to a global phase, [open the equivalence check](https://www.raymonddeoliveira.com/software#example=q_equivalence_check). Each hosted check costs $0.005 via x402 or accepts a [$29 Qasmguard Pro key](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj).
+
+[Try Qasmguard on Apify](https://apify.com/raydeoliveira/qasmguard-mcp). Run the prefilled 2-qubit OpenQASM 2.0 Bell circuit lint sample, then open the default dataset. The single row reports `data.valid` as **`true`**, `data.qubits` as **`2`**, `data.gateCount` as **`2`**, and `data.summary.errors` as **`0`**. This example uses zero paid Actor events.
 
 ### Group an H2 STO-3G Hamiltonian with Pauli coloring
 
@@ -71,20 +73,18 @@ To reproduce the calculation locally via CLI (`qasmguard ftqc --input fixtures/f
 
 ## Install & Uninstall
 
+Version `0.1.0` · [Release notes](https://github.com/raydeoliveira/qasmguard/releases/tag/v0.1.0)
+
 Use the hosted endpoint with `curl` or any MCP client. The public GitHub repository contains documentation, skill metadata, and packaging manifests. The local CLI and tests require a source checkout.
 
-The source checkout requires Node.js `>= 22.18.0` for native TypeScript type stripping (`0` runtime and `0` dev npm dependencies, `361,765` bytes / `353.3 KiB` source across `42` TypeScript files and `7,692` lines in `src/`, `432 KB` `src/` on disk, `1,080 KB` project total via `du -sk`):
+Use Node.js `>= 22.18.0` to run the TypeScript source directly. There are no npm dependencies. The 44 TypeScript files in `src/` total 392,321 bytes. Run the tests from the source directory.
 
 ```bash
 node --test tests/*.test.ts
 node --test e2e/*.test.ts
 ```
 
-Measured runs on `node v25.9.0` (macOS):
-- Unit & integration (`node --test tests/*.test.ts`): `160` tests across `45` suites in `23` test files (`160` pass, `0` fail, `0` skipped).
-- End-to-end (`node --test e2e/*.test.ts`): `141` tests across `17` test files (`141` pass, `0` fail, `0` skipped).
-- Total: `301` tests (`301` pass, `0` fail).
-- Representative CLI latency (median of `5` runs after `1` warm-up on `node v25.9.0`): `166.3 ms` (`simulate --qasm-file fixtures/bell_qasm2.qasm --shots 1024 --seed 42 --observables ZZ,XX --json`, range `156.6–168.0 ms`), `162.9 ms` (`ftqc --input fixtures/ftqc_willow_100q.json --json`, range `153.7–164.3 ms`).
+An earlier macOS benchmark on Node.js `v25.9.0` measured the median of five runs after one warm-up. The Bell simulation took 166.3 ms (156.6–168.0 ms) and the Willow FTQC estimate took 162.9 ms (153.7–164.3 ms).
 
 Install the agent skill reference from GitHub:
 
@@ -92,7 +92,9 @@ Install the agent skill reference from GitHub:
 npx skills add raydeoliveira/qasmguard
 ```
 
-Connect Claude Code to the hosted MCP endpoint (free tools work without credentials; pass `-H "X-Polar-License-Key: ..."` for metered tools):
+Free tools work without credentials. For Pro, store the key in your MCP client’s secret settings under `X-Polar-License-Key`. Keep it out of prompts, shell history and shared settings.
+
+Connect Claude Code to the hosted endpoint.
 
 ```bash
 claude mcp add --transport http qasmguard https://qasmguard-mcp.raymond-deoliveira.workers.dev/mcp
@@ -118,13 +120,23 @@ Hosted & discovery links:
 - **Live Official MCP Registry & Glama**: [io.github.raydeoliveira/qasmguard (v0.1.0)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fqasmguard/versions/latest) · [Glama Server](https://glama.ai/mcp/servers/raydeoliveira/qasmguard) · [Glama Connector](https://glama.ai/mcp/connectors/io.github.raydeoliveira/qasmguard).
 - **Apify Actor / Standby container**: `FROM node:22-alpine` (`0` `npm install`, non-root `USER node`, port `4321`).
 
-To uninstall locally, remove the directory (`rm -rf qasmguard`).
+If you added the server with Claude Code, run `claude mcp remove qasmguard`. The hosted example installs nothing locally.
 
 ## CLI and MCP Examples
 
 ### 1. Local CLI (source checkout)
 
-Inspect capabilities and run Bell-state simulation or reference fixtures under `fixtures/` with `--json` output:
+Run the Bell circuit from the source directory.
+
+```bash
+node src/adapters/cli.ts simulate --qasm-file fixtures/bell_qasm2.qasm --shots 1024 --seed 42 --observables ZZ,XX
+```
+
+The CLI shows `11=530  00=494` and `ZZ=1  XX=1`. It prints up to eight outcomes in order of frequency. Add `--json` for all counts. With `--shots 0`, this circuit gives probabilities of 0.5 each. For dynamic circuits, zero-shot expectations use one sampled trajectory. The JSON field `expectationTrajectories` records the sample count.
+
+Use `lint --strict --dry-run` to fail a check on warnings or errors. Human diagnostics go to stderr. For structured results, use `--json`.
+
+These commands show the capability manifest and JSON examples.
 
 ```bash
 node src/adapters/cli.ts --describe --json
