@@ -18,7 +18,7 @@ curl -q -fsS --max-time 15 https://qasmguard-mcp.raymond-deoliveira.workers.dev/
 
 In `result.structuredContent`, look for `counts: {"11":530,"00":494}` and `measurementOrder: "q0_lsb"`. The `ZZ` and `XX` expectations both round to `1`.
 
-Simulating the Bell circuit is free. To compare two circuits up to a global phase, [open the equivalence check](https://www.raymonddeoliveira.com/software#example=q_equivalence_check). Each hosted check costs $0.005 via x402 or accepts a [$29 Qasmguard Pro key](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj).
+Simulating the Bell circuit is free. To compare two circuits up to a global phase, [open the equivalence check](https://www.raymonddeoliveira.com/software#example=q_equivalence_check). Each hosted check costs $0.005 via x402 or accepts a [$29 Qasmguard Pro key](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj?utm_source=github&utm_medium=listing&utm_campaign=qasmguard&utm_content=readme&utm_term=en).
 
 [Try Qasmguard on Apify](https://apify.com/raydeoliveira/qasmguard-mcp). Run the prefilled 2-qubit OpenQASM 2.0 Bell circuit lint sample, then open the default dataset. The single row reports `data.valid` as **`true`**, `data.qubits` as **`2`**, `data.gateCount` as **`2`**, and `data.summary.errors` as **`0`**. This example uses zero paid Actor events.
 
@@ -46,7 +46,7 @@ For a `100`-logical-qubit circuit with `1,000,000` T-gates (`tDepth: 10000`, `me
 | Estimated runtime (`estimatedRuntimeSeconds`) | `~0.59 s` |
 | Achieved total error (`achievedTotalError`) | `~0.0029` |
 
-To reproduce the calculation locally via CLI (`qasmguard ftqc --input fixtures/ftqc_willow_100q.json --json`) or via metered MCP `q_ftqc_estimate` (`$0.02`/call via x402 v2 or a `$29` perpetual [Polar Pro key](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj)), pass these exact JSON arguments:
+To reproduce the calculation locally via CLI (`qasmguard ftqc --input fixtures/ftqc_willow_100q.json --json`) or via metered MCP `q_ftqc_estimate` (`$0.02`/call via x402 v2 or a `$29` perpetual [Polar Pro key](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj?utm_source=github&utm_medium=listing&utm_campaign=qasmguard&utm_content=readme&utm_term=en)), pass these exact JSON arguments:
 
 ```json
 {"logicalQubits":100,"tCount":1000000,"tDepth":10000,"measurementCount":100,"hardwareProfile":"willow-superconducting","factoryType":"15-to-1-distillation"}
@@ -115,7 +115,7 @@ For clients using `mcpServers` JSON:
 Hosted & discovery links:
 - **Live Cloudflare Worker**: `https://qasmguard-mcp.raymond-deoliveira.workers.dev` (MCP endpoint `POST /mcp`, health `GET`/`HEAD /health`, agent summary `GET`/`HEAD /llms.txt`, discovery card `GET`/`HEAD /.well-known/mcp/server-card.json`; free tools run live with zero auth, and metered tools accept x402 v2 Base USDC via PayAI facilitator, Polar Pro license keys, or Bearer API keys, failing closed with HTTP `402`).
 - **Live Browser Demo**: [raymonddeoliveira.com/software#qasmguard-example](https://www.raymonddeoliveira.com/software#qasmguard-example) (runs live `q_simulate` against the deployed Worker).
-- **Polar Pro License (`$29` one-time, 3 activations)**: [Buy Qasmguard Pro](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj).
+- **Polar Pro License (`$29` one-time, 3 activations)**: [Buy Qasmguard Pro](https://buy.polar.sh/polar_cl_jVwE1kenBe8QH2J2JyEQxsjXMpWUCopxTr42o0i1fJj?utm_source=github&utm_medium=listing&utm_campaign=qasmguard&utm_content=readme&utm_term=en).
 - **Apify Store & Example**: [raydeoliveira/qasmguard-mcp](https://apify.com/raydeoliveira/qasmguard-mcp) · [Bell circuit lint example](https://apify.com/raydeoliveira/qasmguard-mcp/examples/bell-circuit-lint).
 - **Live Official MCP Registry & Glama**: [io.github.raydeoliveira/qasmguard (v0.1.0)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fqasmguard/versions/latest) · [Glama Server](https://glama.ai/mcp/servers/raydeoliveira/qasmguard) · [Glama Connector](https://glama.ai/mcp/connectors/io.github.raydeoliveira/qasmguard).
 - **Apify Actor / Standby container**: `FROM node:22-alpine` (`0` `npm install`, non-root `USER node`, port `4321`).
